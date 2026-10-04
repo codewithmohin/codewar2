@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f7f6f2;
+  --foreground: #18181b;
+  --muted: #71717a;
+  --border: rgba(24, 24, 27, 0.1);
+  --panel: #ffffff;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+button, input, textarea, select { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+@media (max-width: 640px) {
+  .btn-primary, .btn-secondary { min-height: 44px; }
+}
+
+:focus-visible { outline: 2px solid #18181b; outline-offset: 2px; }
+button:disabled { cursor: not-allowed; opacity: 0.55; }
+::selection { background: #18181b; color: #fff; }
+
+.input {
+  width: 100%;
+  border: 1px solid rgba(24, 24, 27, 0.12);
+  background: #fff;
+  border-radius: 0.9rem;
+  padding: 0.75rem 0.9rem;
+  outline: none;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.input:focus {
+  border-color: rgba(24, 24, 27, .38);
+  box-shadow: 0 0 0 4px rgba(24, 24, 27, .05);
+}
+.btn-primary, .btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  border-radius: .9rem;
+  padding: .7rem 1rem;
+  font-size: .9rem;
+  font-weight: 700;
+  transition: transform .15s ease, background .15s ease, border-color .15s ease;
+}
+.btn-primary { background: #18181b; color: #fff; }
+.btn-primary:hover { background: #27272a; transform: translateY(-1px); }
+.btn-secondary { border: 1px solid rgba(24,24,27,.1); background: #fff; color: #27272a; }
+.btn-secondary:hover { border-color: rgba(24,24,27,.22); background: #fafafa; }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+@keyframes pulse-soft { 0%,100%{opacity:1} 50%{opacity:.48} }
+.animate-pulse-soft { animation: pulse-soft 2s ease-in-out infinite; }
+
+@keyframes slide-in { from { opacity: 0; transform: translateX(18px) } to { opacity: 1; transform: translateX(0) } }
+.animate-slide-in { animation: slide-in .18s ease-out both; }
