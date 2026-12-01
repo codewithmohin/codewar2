@@ -1,0 +1,33 @@
+// SSG prerender: renders the React app into dist/index.html so crawlers and
+// answer engines get the full primary content in the initial HTML.
+// Runs after `vite build`. Uses vite's SSR build so no extra bundler is needed.
+import { build } from "vite";
+import { readFileSync, writeFileSync, rmSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+import { resolve } from "node:path";
+
+const root = resolve(import.meta.dirname, "..");
+
+await build({
+  root,
+  logLevel: "warn",
+  build: {
+    ssr: "src/entry-server.tsx",
+    outDir: "dist-ssr",
+    rollupOptions: { output: { format: "es" } },
+  },
+});
+
+const { render } = await import(pathToFileURL(resolve(root, "dist-ssr/entry-server.js")).href);
+const html = render();
+
+const indexPath = resolve(root, "dist/index.html");
+const template = readFileSync(indexPath, "utf8");
+const out = template.replace('<div id="root"></div>', `<div id="root">${html}</div>`);
+if (out === template) {
+  console.error("prerender: root div not found in dist/index.html");
+  process.exit(1);
+}
+writeFileSync(indexPath, out);
+rmSync(resolve(root, "dist-ssr"), { recursive: true, force: true });
+console.log(`prerender: injected ${html.length} chars of HTML into dist/index.html`);

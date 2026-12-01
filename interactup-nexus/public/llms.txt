@@ -1,0 +1,23 @@
+# InteractUp
+
+> InteractUp is a free student and young-professional community in India for public speaking, peer support, career networking and startup collaboration. More than 5,000 members take part in 14 initiatives: weekly speaking battles, wellness circles, city meetups, career programs and a startup launchpad.
+
+## Key facts
+
+- Cost: free to join; a few specialised programs are marked Paid with the price shown before registration.
+- Members: 5,000+ across India.
+- Initiatives: 14, spanning Community, Wellness, Speaking, Career, Startups and Creative categories.
+- Streak Arena: a soft-skill competition ladder (Bronze 2 to Gold 1) where a loss only pauses a streak, never resets it. Certificates carry a verification ID for resumes and LinkedIn.
+- Speaker booth: a 30-second in-browser speaking drill that scores pace and filler words; audio is analysed on the device and never uploaded.
+- Core Committee: student and alumni leaders who steer the community, tenure 2026-2027.
+
+## Pages
+
+- [Home](https://www.interactup.in/): community overview, initiatives, event archive, committee and how to join.
+- [Sitemap](https://www.interactup.in/sitemap.xml)
+- [Robots](https://www.interactup.in/robots.txt)
+
+## Contact
+
+- WhatsApp community: https://chat.whatsapp.com/HrgxdxPQEn9DAlp4PFH6d0
+- WhatsApp contact: https://wa.me/918383848516

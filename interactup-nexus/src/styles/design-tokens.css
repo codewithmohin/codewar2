@@ -1,0 +1,33 @@
+@theme {
+  --color-obsidian: #111111;
+  --color-ivory: #f4f0e8;
+  --color-coral: #f45b35;
+  --color-sage: #c7d5b8;
+  --color-lavender: #d8c8f0;
+  --color-gold: #d9b76e;
+  --color-dark-2: #1a1a1a;
+  --color-surface-dark: #242424;
+  --color-surface-light: #e9e4da;
+  --color-muted-dark: #b7b7b7;
+  --color-muted-light: #555555;
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-body: "Inter", system-ui, sans-serif;
+}
+
+:root {
+  --border-dark: rgba(255, 255, 255, 0.12);
+  --border-light: rgba(17, 17, 17, 0.12);
+  --container-width: 1280px;
+  --radius-small: 8px;
+  --radius-medium: 16px;
+  --radius-large: 24px;
+  --transition-fast: 180ms;
+  --transition-normal: 250ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --pad-x: 20px;
+  --section-y: 72px;
+  --fs-hero: clamp(2.75rem, 9vw, 7.5rem);
+  --fs-h2: clamp(2.1rem, 5.6vw, 4.75rem);
+}
+@media (min-width: 768px) { :root { --pad-x: 32px; --section-y: 96px; } }
+@media (min-width: 1024px) { :root { --pad-x: 56px; --section-y: 140px; } }
