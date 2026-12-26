@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Codewar</title>
+    <link rel="stylesheet" href="/css/app.css">
+    <style>
+        .start-form { width: min(100%, 360px); display: grid; gap: 12px; text-align: left; }
+        .start-form label { display: grid; gap: 6px; color: var(--dim); font-size: 12px; letter-spacing: 1px; text-transform: uppercase; }
+        .start-form input, .start-form select { width: 100%; height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: #08080b; color: var(--txt); font: inherit; }
+        .start-form .btn { width: 100%; margin-top: 4px; }
+        .form-error { width: min(100%, 360px); color: #fca5a5; font-size: 14px; text-align: center; }
+    </style>
+</head>
+<body>
+<main class="hero">
+    <div class="brand"><span class="dot" aria-hidden="true"></span>CODEWAR</div>
+    <h1 class="mark">Codewar</h1>
+    <p>Practice under a clock. Build for the interview.</p>
+    <p class="form-error" th:if="${error}" th:text="${error}"></p>
+    <form class="start-form" method="post" action="/start">
+        <label for="name">Name<input id="name" name="name" type="text" maxlength="60" required autocomplete="nickname"></label>
+        <label for="topic">Topic
+            <select id="topic" name="topic" required>
+                <option value="" disabled selected>Choose a topic</option>
+                <option th:each="topic : ${topics}" th:value="${topic}" th:text="${topic}"></option>
+            </select>
+        </label>
+        <label for="difficulty">Difficulty
+            <select id="difficulty" name="difficulty" required>
+                <option value="" disabled selected>Choose difficulty</option>
+                <option th:each="difficulty : ${difficulties}" th:value="${difficulty}" th:text="${difficulty}"></option>
+            </select>
+        </label>
+        <button class="btn" type="submit">Start</button>
+    </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${problem.title} + ' - Codewar'">Codewar Arena</title>
+    <link rel="stylesheet" href="/css/app.css">
+    <style>
+        body { background:#07070a; }
+        .arena-wrap { display:grid; grid-template-columns:minmax(240px,.9fr) minmax(320px,1.5fr) 220px; gap:14px; padding:14px; min-height:100vh; }
+        .arena-panel { min-width:0; background:#0e0e12; border:1px solid #1c1c22; border-radius:14px; padding:18px; overflow:auto; }
+        .arena-panel h1 { font-size:22px; line-height:1.2; margin:0 0 12px; }
+        .arena-panel p { color:#a3a3ad; line-height:1.55; margin:0 0 12px; white-space:pre-wrap; }
+        .problem-meta { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px; }
+        .badge { display:inline-block; border:1px solid #24242a; border-radius:999px; padding:5px 10px; color:#c4c4cc; font-size:12px; }
+        .picker-note { margin:12px 16px 0; color:#22c55e; text-align:center; }
+        #editor { display:none; width:100%; height:min(68vh,700px); border:1px solid #1c1c22; border-radius:10px; overflow:hidden; }
+        #code-fallback { height:min(68vh,700px); }
+        .editor-actions { display:flex; gap:10px; margin-top:12px; }
+        .editor-actions button { flex:1; }
+        .run-output { margin-top:12px; min-height:48px; max-height:180px; overflow:auto; white-space:pre-wrap; color:#ddd; }
+        .run-error { color:#fca5a5; }
+        .clock-panel { position:sticky; top:14px; height:max-content; }
+        .clock-panel .timer { margin-top:18px; }
+        .clock-panel .bar { margin-top:12px; }
+        .clock-panel .btn { width:100%; margin-top:22px; }
+        @media(max-width:860px) { .arena-wrap { grid-template-columns:minmax(0,1fr); min-height:0; } .clock-panel { position:sticky; top:0; z-index:3; order:-1; background:#0e0e12f5; backdrop-filter:blur(8px); } #editor,#code-fallback { height:55vh; min-height:300px; } }
+    </style>
+</head>
+<body>
+<p class="picker-note" th:if="${pickerMessage}" th:text="${pickerMessage}"></p>
+<main class="arena-wrap">
+    <section class="arena-panel" aria-label="Problem">
+        <div class="label">PROBLEM</div>
+        <div class="problem-meta">
+            <span class="badge" th:text="${problem.difficulty}">Medium</span>
+            <span class="badge" th:text="${problem.topic}">Arrays</span>
+        </div>
+        <h1 th:text="${problem.title}">Problem title</h1>
+        <p th:text="${problem.statement}">Problem statement</p>
+        <div class="label">INPUT</div>
+        <p th:text="${problem.inputFormat}">Input format</p>
+        <div class="label">OUTPUT</div>
+        <p th:text="${problem.outputFormat}">Output format</p>
+        <div class="label">EXAMPLES</div>
+        <pre th:text="${problem.examples}">Examples</pre>
+        <div class="label" style="margin-top:14px">CONSTRAINTS</div>
+        <p th:text="${problem.constraints}">Constraints</p>
+        <div class="label">COMPANIES · SEEDED DATA, NOT LIVE VERIFIED</div>
+        <p><span th:text="${problem.companyTags}">Company tags</span> · <span th:text="${problem.askCount}">0</span> reported asks</p>
+    </section>
+
+    <section class="arena-panel editor-panel" aria-label="C++ solution editor">
+        <div class="label">YOUR SOLUTION · C++17</div>
+        <form method="post" action="/submit" id="solution-form">
+            <input type="hidden" name="elapsedSeconds" id="elapsedSeconds" value="0">
+            <textarea id="code-fallback" name="code" spellcheck="false" aria-label="C++ code"
+                      th:text="${problem.starterCode}"></textarea>
+            <div id="editor" aria-label="Monaco C++ editor"></div>
+            <div class="editor-actions">
+                <button class="btn" type="button" id="run-button">Run sample</button>
+                <button class="btn" type="submit">Submit</button>
+            </div>
+        </form>
+        <pre class="run-output" id="run-output" aria-live="polite">Run executes the sample test only.</pre>
+    </section>
+
+    <aside class="arena-panel clock-panel" aria-label="Time remaining">
+        <div class="label">TIME LEFT</div>
+        <div class="timer" id="clock">20:00</div>
+        <div class="bar"><i id="bar"></i></div>
+        <a class="btn" href="/next">Next problem</a>
+    </aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs/loader.min.js"></script>
+<script>
+(() => {
+    const total = 20 * 60;
+    const startedAt = Date.now();
+    const form = document.getElementById('solution-form');
+    const textarea = document.getElementById('code-fallback');
+    const editorHost = document.getElementById('editor');
+    const elapsedInput = document.getElementById('elapsedSeconds');
+    const clock = document.getElementById('clock');
+    const bar = document.getElementById('bar');
+    let editor = null;
+
+    function currentCode() { return editor ? editor.getValue() : textarea.value; }
+    form.addEventListener('submit', () => {
+        textarea.value = currentCode();
+        elapsedInput.value = Math.min(total, Math.floor((Date.now() - startedAt) / 1000));
+    });
+
+    document.getElementById('run-button').addEventListener('click', async () => {
+        const button = document.getElementById('run-button');
+        button.disabled = true;
+        const outputTarget = document.getElementById('run-output');
+        outputTarget.textContent = 'Compiling and running sample…';
+        try {
+            const response = await fetch('/run', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: new URLSearchParams({code: currentCode()})
+            });
+            document.getElementById('run-output').outerHTML = await response.text();
+        } catch (error) {
+            const target = document.getElementById('run-output');
+            if (target) target.textContent = 'Could not reach the judge.';
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+    function tick() {
+        const elapsed = Math.floor((Date.now() - startedAt) / 1000);
+        const left = Math.max(0, total - elapsed);
+        clock.textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
+        clock.className = 'timer' + (left <= 120 ? ' crit' : left <= 300 ? ' warn' : '');
+        bar.style.width = (left / total * 100) + '%';
+        bar.style.background = left <= 120 ? '#ef4444' : left <= 300 ? '#f59e0b' : '#22c55e';
+        elapsedInput.value = Math.min(total, elapsed);
+    }
+    tick();
+    window.setInterval(tick, 250);
+
+    if (window.require) {
+        require.config({paths: {vs: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs'}});
+        require(['vs/editor/editor.main'], () => {
+            editor = monaco.editor.create(editorHost, {
+                value: textarea.value,
+                language: 'cpp',
+                theme: 'vs-dark',
+                automaticLayout: true,
+                minimap: {enabled: false},
+                fontSize: 13,
+                scrollBeyondLastLine: false
+            });
+            textarea.style.display = 'none';
+            editorHost.style.display = 'block';
+        });
+    }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Report - Codewar</title>
+    <link rel="stylesheet" href="/css/app.css">
+    <style>
+        .report { width:min(100%,900px); margin:auto; display:grid; gap:14px; }
+        .report-card { width:100%; padding:18px; border:1px solid #1c1c22; border-radius:14px; background:#0e0e12; text-align:left; }
+        .report-card h2 { margin:0 0 10px; font-size:16px; }
+        .report-card p,.report-card li { color:#a3a3ad; font-size:14px; line-height:1.55; }
+        .report-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+        .report-stat { padding:12px; border:1px solid #1c1c22; border-radius:9px; color:#9a9a9a; font-size:12px; }
+        .report-stat b { display:block; color:#fff; font-size:18px; margin-top:3px; }
+        .failure { display:grid; gap:8px; }
+        .failure pre { max-height:180px; white-space:pre-wrap; overflow:auto; }
+        .report-actions { display:flex; gap:10px; flex-wrap:wrap; }
+        @media(max-width:600px) { .report-grid { grid-template-columns:1fr; } .report-actions .btn { width:100%; } }
+    </style>
+</head>
+<body>
+<main class="mid">
+    <div class="report">
+        <header>
+            <div class="brand"><span class="dot" aria-hidden="true"></span>CODEWAR REPORT</div>
+            <div class="verdict" th:classappend="${result.verdict != 'AC'} ? 'bad'" th:text="${result.verdict}">AC</div>
+            <div class="chip">Time <span th:text="${timeTaken}">00:00</span></div>
+        </header>
+
+        <section class="report-card">
+            <h2 th:text="${problem.title}">Problem</h2>
+            <div class="report-grid">
+                <div class="report-stat">Cases passed<b><span th:text="${result.casesPassed}">0</span> / <span th:text="${result.totalCases}">0</span></b></div>
+                <div class="report-stat">Runtime<b><span th:text="${result.runtimeMs}">0</span> ms</b></div>
+                <div class="report-stat">Peak memory<b><span th:text="${result.memoryKb}">0</span> KB</b></div>
+            </div>
+            <div class="failure" th:if="${result.firstFailure != null}" style="margin-top:14px">
+                <h2>First failing case · <span th:text="${result.firstFailure.testNumber}">1</span></h2>
+                <p>Input</p><pre th:text="${result.firstFailure.input}"></pre>
+                <p>Expected</p><pre th:text="${result.firstFailure.expected}"></pre>
+                <p>Got</p><pre th:text="${result.firstFailure.got}"></pre>
+                <p th:if="${!#strings.isEmpty(result.firstFailure.stderr)}">Compiler / runtime error</p>
+                <pre th:if="${!#strings.isEmpty(result.firstFailure.stderr)}" th:text="${result.firstFailure.stderr}"></pre>
+            </div>
+        </section>
+
+        <section class="report-card">
+            <h2>Code quality · <span th:text="${quality.score}">10</span> / 10</h2>
+            <div class="report-grid">
+                <div class="report-stat">Lines<b th:text="${quality.lineCount}">0</b></div>
+                <div class="report-stat">Longest function<b th:text="${quality.longestFunctionLines} + ' lines'">0 lines</b></div>
+                <div class="report-stat">Nesting depth<b th:text="${quality.nestingDepth}">0</b></div>
+                <div class="report-stat">Comments<b th:text="${quality.commentCount}">0</b></div>
+                <div class="report-stat">Magic numbers<b th:text="${quality.magicNumberCount}">0</b></div>
+                <div class="report-stat">Complexity<b>not analysed</b></div>
+            </div>
+            <p style="margin-top:12px">Scoring rules: <span th:text="${quality.scoringRules}"></span></p>
+            <ul th:if="${!quality.suggestions.isEmpty()}" style="padding-left:20px;margin-top:8px">
+                <li th:each="suggestion : ${quality.suggestions}" th:text="${suggestion}"></li>
+            </ul>
+            <p th:if="${quality.suggestions.isEmpty()}" style="margin-top:8px">No static-rule suggestions.</p>
+        </section>
+
+        <section class="report-card">
+            <h2>Company mentions <span class="badge">seeded data, not live verified</span></h2>
+            <p><span th:text="${problem.companyTags}">Company tags</span> · <span th:text="${problem.askCount}">0</span> reported asks</p>
+        </section>
+
+        <nav class="report-actions">
+            <a class="btn" href="/next">Next problem</a>
+            <a class="btn" href="/arena">Try again</a>
+            <a class="btn" href="/">Home</a>
+        </nav>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<pre id="run-output" class="run-output" th:fragment="output">
+<span th:if="${runMessage}" th:text="${runMessage}">Run result</span>
+<span th:if="${run != null and !#strings.isEmpty(run.compileError)}" class="run-error" th:text="${run.compileError}">Compile error</span>
+<span th:if="${run != null and #strings.isEmpty(run.compileError)}" th:text="${run.output}">Program output</span>
+<span th:if="${run != null and !#strings.isEmpty(run.stderr)}" class="run-error" th:text="${run.stderr}">Program error</span>
+<span th:if="${run != null and run.timedOut}" class="run-error">Execution exceeded the 5 second limit.</span>
+</pre>
+</body>
+</html>
