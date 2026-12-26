@@ -75,6 +75,29 @@ public final class ProblemPicker {
         }
     }
 
+    List<Problem> searchProblems(String query) {
+        boolean filtered = query != null && !query.isBlank();
+        String sql = """
+                SELECT id, slug, title, topic, difficulty, statement, input_format, output_format,
+                       examples::text AS examples, constraints, starter_code,
+                       array_to_string(company_tags, ', ') AS company_tags, ask_count
+                FROM public.problems
+                %s
+                ORDER BY id
+                """.formatted(filtered ? "WHERE position(lower(?) in lower(title)) > 0" : "");
+        List<Problem> problems = new ArrayList<>();
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            if (filtered) statement.setString(1, query.strip());
+            try (ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) problems.add(readProblem(rows));
+            }
+            return problems;
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not search problems", e);
+        }
+    }
+
     Optional<Problem> dailyProblem(LocalDate date) {
         String sql = """
                 SELECT id, slug, title, topic, difficulty, statement, input_format, output_format,
