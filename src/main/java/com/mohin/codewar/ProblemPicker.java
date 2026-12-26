@@ -5,6 +5,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -77,6 +78,21 @@ public final class ProblemPicker {
         } catch (SQLException e) {
             throw new IllegalStateException("Could not load problem", e);
         }
+    }
+
+    Optional<Problem> dailyProblem(LocalDate date) {
+        String sql = "SELECT id FROM public.problems ORDER BY id";
+        List<Long> ids = new ArrayList<>();
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet rows = statement.executeQuery()) {
+            while (rows.next()) ids.add(rows.getLong("id"));
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not choose the daily problem", e);
+        }
+        if (ids.isEmpty()) return Optional.empty();
+        int index = (int) Math.floorMod(date.toEpochDay(), ids.size());
+        return findProblem(ids.get(index));
     }
 
     List<JudgeService.TestCase> tests(long problemId, boolean sampleOnly) {
