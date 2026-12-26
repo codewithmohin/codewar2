@@ -28,6 +28,13 @@ class ArenaControllerTest {
 
     @Test
     void homePageReturnsOk() throws Exception {
+        Connection connection = mock(Connection.class);
+        PreparedStatement statement = mock(PreparedStatement.class);
+        ResultSet rows = mock(ResultSet.class);
+        when(dataSource.getConnection()).thenReturn(connection);
+        when(connection.prepareStatement(anyString())).thenReturn(statement);
+        when(statement.executeQuery()).thenReturn(rows);
+        when(rows.next()).thenReturn(false);
         mvc.perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("home"));

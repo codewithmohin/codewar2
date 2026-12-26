@@ -11,6 +11,11 @@
         .start-form input, .start-form select { width: 100%; height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: #08080b; color: var(--txt); font: inherit; }
         .start-form .btn { width: 100%; margin-top: 4px; }
         .form-error { width: min(100%, 360px); color: #fca5a5; font-size: 14px; text-align: center; }
+        .daily-card { width:min(100%,360px); padding:16px; border:1px solid var(--line); border-radius:12px; background:var(--panel); text-align:left; }
+        .daily-card .label { margin-bottom:8px; }
+        .daily-card h2 { font-size:18px; margin-bottom:6px; }
+        .daily-card p { font-size:13px; margin-bottom:12px; }
+        .daily-card .btn { width:100%; }
     </style>
 </head>
 <body>
@@ -19,6 +24,12 @@
     <h1 class="mark">Codewar</h1>
     <p>Practice under a clock. Build for the interview.</p>
     <p class="form-error" th:if="${error}" th:text="${error}"></p>
+    <section class="daily-card" th:if="${dailyProblem}" aria-labelledby="daily-title">
+        <div class="label">TODAY'S PROBLEM</div>
+        <h2 id="daily-title" th:text="${dailyProblem.title}">Problem title</h2>
+        <p th:text="${dailyProblem.topic + ' · ' + dailyProblem.difficulty}">Topic · Difficulty</p>
+        <a class="btn" href="/daily">Try today's problem</a>
+    </section>
     <form class="start-form" method="post" action="/start">
         <label for="name">Name<input id="name" name="name" type="text" maxlength="60" required autocomplete="nickname"></label>
         <label for="topic">Topic

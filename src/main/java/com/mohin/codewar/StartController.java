@@ -14,6 +14,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import javax.sql.DataSource;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.util.Base64;
 import java.util.List;
 import java.util.UUID;
@@ -35,7 +36,24 @@ public class StartController {
     public String home(Model model) {
         model.addAttribute("topics", TOPICS);
         model.addAttribute("difficulties", DIFFICULTIES);
+        model.addAttribute("dailyProblem", problemPicker.dailyProblem(LocalDate.now()).orElse(null));
         return "home";
+    }
+
+    @GetMapping("/daily")
+    public String daily(HttpServletRequest request, HttpServletResponse response, Model model) {
+        var problem = problemPicker.dailyProblem(LocalDate.now());
+        if (problem.isEmpty()) {
+            model.addAttribute("error", "There are no problems available today.");
+            return home(model);
+        }
+        UUID sessionId = UUID.randomUUID();
+        problemPicker.createSession(sessionId, "Daily Challenger");
+        addCookie(response, "codewar_session", sessionId.toString(), request);
+        addCookie(response, "codewar_name",
+                Base64.getUrlEncoder().withoutPadding().encodeToString("Daily Challenger".getBytes(StandardCharsets.UTF_8)), request);
+        addCookie(response, "codewar_problem", Long.toString(problem.get().id()), request);
+        return "redirect:/arena";
     }
 
     @PostMapping("/start")
