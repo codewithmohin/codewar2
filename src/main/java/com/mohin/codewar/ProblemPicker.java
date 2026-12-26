@@ -68,12 +68,7 @@ public final class ProblemPicker {
             statement.setLong(1, id);
             try (ResultSet rows = statement.executeQuery()) {
                 if (!rows.next()) return Optional.empty();
-                return Optional.of(new Problem(
-                        rows.getLong("id"), rows.getString("slug"), rows.getString("title"),
-                        rows.getString("topic"), rows.getString("difficulty"), rows.getString("statement"),
-                        rows.getString("input_format"), rows.getString("output_format"), rows.getString("examples"),
-                        rows.getString("constraints"), rows.getString("starter_code"),
-                        rows.getString("company_tags"), rows.getInt("ask_count")));
+                return Optional.of(readProblem(rows));
             }
         } catch (SQLException e) {
             throw new IllegalStateException("Could not load problem", e);
@@ -81,18 +76,33 @@ public final class ProblemPicker {
     }
 
     Optional<Problem> dailyProblem(LocalDate date) {
-        String sql = "SELECT id FROM public.problems ORDER BY id";
-        List<Long> ids = new ArrayList<>();
+        String sql = """
+                SELECT id, slug, title, topic, difficulty, statement, input_format, output_format,
+                       examples::text AS examples, constraints, starter_code,
+                       array_to_string(company_tags, ', ') AS company_tags, ask_count
+                FROM public.problems
+                ORDER BY id
+                """;
+        List<Problem> problems = new ArrayList<>();
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql);
              ResultSet rows = statement.executeQuery()) {
-            while (rows.next()) ids.add(rows.getLong("id"));
+            while (rows.next()) problems.add(readProblem(rows));
         } catch (SQLException e) {
             throw new IllegalStateException("Could not choose the daily problem", e);
         }
-        if (ids.isEmpty()) return Optional.empty();
-        int index = (int) Math.floorMod(date.toEpochDay(), ids.size());
-        return findProblem(ids.get(index));
+        if (problems.isEmpty()) return Optional.empty();
+        int index = (int) Math.floorMod(date.toEpochDay(), problems.size());
+        return Optional.of(problems.get(index));
+    }
+
+    private Problem readProblem(ResultSet rows) throws SQLException {
+        return new Problem(
+                rows.getLong("id"), rows.getString("slug"), rows.getString("title"),
+                rows.getString("topic"), rows.getString("difficulty"), rows.getString("statement"),
+                rows.getString("input_format"), rows.getString("output_format"), rows.getString("examples"),
+                rows.getString("constraints"), rows.getString("starter_code"),
+                rows.getString("company_tags"), rows.getInt("ask_count"));
     }
 
     List<JudgeService.TestCase> tests(long problemId, boolean sampleOnly) {
