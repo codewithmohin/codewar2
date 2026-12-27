@@ -60,6 +60,49 @@ class ArenaControllerTest {
     }
 
     @Test
+    void homePageKeepsMultipleDifficultyLabelsBesideTitlesAtNarrowWidths() throws Exception {
+        Connection connection = mock(Connection.class);
+        when(dataSource.getConnection()).thenReturn(connection);
+        when(connection.prepareStatement(anyString())).thenAnswer(invocation -> {
+            PreparedStatement statement = mock(PreparedStatement.class);
+            ResultSet rows = mock(ResultSet.class);
+            when(statement.executeQuery()).thenReturn(rows);
+            String sql = invocation.getArgument(0);
+            if (sql.contains("FROM public.problems")) {
+                if (sql.contains("WHERE position")) {
+                    when(rows.next()).thenReturn(false);
+                } else {
+                    when(rows.next()).thenReturn(true, true, false);
+                    when(rows.getLong("id")).thenReturn(1L, 2L);
+                    when(rows.getString("slug")).thenReturn("sum", "tree-walk");
+                    when(rows.getString("title")).thenReturn("A very long problem title that wraps cleanly", "Tree Walk");
+                    when(rows.getString("topic")).thenReturn("Arrays", "Trees");
+                    when(rows.getString("difficulty")).thenReturn("Easy", "Advanced Challenge");
+                    when(rows.getString("statement")).thenReturn("Statement");
+                    when(rows.getString("input_format")).thenReturn("Input");
+                    when(rows.getString("output_format")).thenReturn("Output");
+                    when(rows.getString("examples")).thenReturn("[]");
+                    when(rows.getString("constraints")).thenReturn("None");
+                    when(rows.getString("starter_code")).thenReturn("");
+                    when(rows.getString("company_tags")).thenReturn("");
+                    when(rows.getInt("ask_count")).thenReturn(0);
+                }
+            }
+            return statement;
+        });
+
+        mvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("home"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Easy")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Advanced Challenge")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("class=\"problem-title\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("min-width:0")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("max-width:45%")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("overflow-wrap:anywhere")));
+    }
+
+    @Test
     void problemSearchUsesBoundSubstringAndReturnsMatchingProblem() throws Exception {
         Connection connection = mock(Connection.class);
         PreparedStatement statement = mock(PreparedStatement.class);

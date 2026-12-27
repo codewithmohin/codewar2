@@ -37,6 +37,7 @@ public class StartController {
         model.addAttribute("topics", TOPICS);
         model.addAttribute("difficulties", DIFFICULTIES);
         model.addAttribute("dailyProblem", problemPicker.dailyProblem(LocalDate.now()).orElse(null));
+        model.addAttribute("problems", problemPicker.searchProblems(null));
         return "home";
     }
 
