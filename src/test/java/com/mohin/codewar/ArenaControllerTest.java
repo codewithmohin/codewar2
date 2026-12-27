@@ -43,6 +43,32 @@ class ArenaControllerTest {
     }
 
     @Test
+    void homePageRendersEachProblemDifficultyBesideItsTitle() throws Exception {
+        Connection connection = mock(Connection.class);
+        PreparedStatement statement = mock(PreparedStatement.class);
+        ResultSet rows = mock(ResultSet.class);
+        when(dataSource.getConnection()).thenReturn(connection);
+        when(connection.prepareStatement(anyString())).thenReturn(statement);
+        when(statement.executeQuery()).thenReturn(rows);
+        when(rows.next()).thenReturn(true, true, false);
+        org.mockito.Mockito.lenient().when(rows.getLong("id")).thenReturn(1L, 2L);
+        org.mockito.Mockito.lenient().when(rows.getInt("ask_count")).thenReturn(0);
+        when(rows.getString("title")).thenReturn("Array Sum", "Graph Paths");
+        when(rows.getString("difficulty")).thenReturn("Easy", "Advanced");
+        for (String column : new String[] {"slug", "topic", "statement", "input_format", "output_format",
+                "examples", "constraints", "starter_code", "company_tags"}) {
+            when(rows.getString(column)).thenReturn("");
+        }
+
+        mvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.matchesPattern(
+                        "(?s).*<li>\\s*<span>Array Sum</span>\\s*<span class=\"problem-difficulty\">Easy</span>.*")))
+                .andExpect(content().string(org.hamcrest.Matchers.matchesPattern(
+                        "(?s).*<li>\\s*<span>Graph Paths</span>\\s*<span class=\"problem-difficulty\">Advanced</span>.*")));
+    }
+
+    @Test
     void homePageRendersEditableLabeledProblemSearchInput() throws Exception {
         Connection connection = mock(Connection.class);
         PreparedStatement statement = mock(PreparedStatement.class);
