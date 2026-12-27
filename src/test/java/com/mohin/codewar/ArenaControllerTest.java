@@ -80,6 +80,35 @@ class ArenaControllerTest {
     }
 
     @Test
+    void problemSearchExposesDifficultyForEachProblem() throws Exception {
+        Connection connection = mock(Connection.class);
+        PreparedStatement statement = mock(PreparedStatement.class);
+        ResultSet rows = mock(ResultSet.class);
+        when(dataSource.getConnection()).thenReturn(connection);
+        when(connection.prepareStatement(anyString())).thenReturn(statement);
+        when(statement.executeQuery()).thenReturn(rows);
+        when(rows.next()).thenReturn(true, true, false);
+        when(rows.getLong("id")).thenReturn(1L, 2L);
+        when(rows.getString("slug")).thenReturn("hash-table", "tree-traversal");
+        when(rows.getString("title")).thenReturn("Hash Table", "Tree Traversal");
+        when(rows.getString("topic")).thenReturn("Hashing", "Trees");
+        when(rows.getString("difficulty")).thenReturn("Easy", "Advanced");
+        when(rows.getString("statement")).thenReturn("Find a value.");
+        when(rows.getString("input_format")).thenReturn("Input");
+        when(rows.getString("output_format")).thenReturn("Output");
+        when(rows.getString("examples")).thenReturn("[]");
+        when(rows.getString("constraints")).thenReturn("None");
+        when(rows.getString("starter_code")).thenReturn("");
+        when(rows.getString("company_tags")).thenReturn("");
+        when(rows.getInt("ask_count")).thenReturn(0);
+
+        mvc.perform(get("/api/problems"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$[0].difficulty").value("Easy"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$[1].difficulty").value("Advanced"));
+    }
+
+    @Test
     void problemSearchReturnsEmptyForNonmatchingTitleAndLiteralWildcard() throws Exception {
         Connection connection = mock(Connection.class);
         java.util.List<PreparedStatement> statements = new java.util.ArrayList<>();
