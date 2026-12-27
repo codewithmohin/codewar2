@@ -80,6 +80,26 @@ class ArenaControllerTest {
     }
 
     @Test
+    void problemSearchReturnsStoredDifficultyAndPreservesNullDifficulty() throws Exception {
+        Connection connection = mock(Connection.class);
+        PreparedStatement statement = mock(PreparedStatement.class);
+        ResultSet rows = mock(ResultSet.class);
+        when(dataSource.getConnection()).thenReturn(connection);
+        when(connection.prepareStatement(anyString())).thenReturn(statement);
+        when(statement.executeQuery()).thenReturn(rows);
+        when(rows.next()).thenReturn(true, true, false);
+        stubProblemRow(rows);
+        when(rows.getLong("id")).thenReturn(1L, 2L);
+        when(rows.getString("title")).thenReturn("Hash Table", "Unknown Difficulty");
+        when(rows.getString("difficulty")).thenReturn("Easy", (String) null);
+
+        mvc.perform(get("/api/problems"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$[0].difficulty").value("Easy"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$[1].difficulty").value(org.hamcrest.Matchers.nullValue()));
+    }
+
+    @Test
     void problemSearchReturnsEmptyForNonmatchingTitleAndLiteralWildcard() throws Exception {
         Connection connection = mock(Connection.class);
         java.util.List<PreparedStatement> statements = new java.util.ArrayList<>();
