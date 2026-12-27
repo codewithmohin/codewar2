@@ -36,7 +36,11 @@ public class StartController {
     public String home(Model model) {
         model.addAttribute("topics", TOPICS);
         model.addAttribute("difficulties", DIFFICULTIES);
-        model.addAttribute("dailyProblem", problemPicker.dailyProblem(LocalDate.now()).orElse(null));
+        List<ProblemPicker.Problem> problems = problemPicker.searchProblems(null);
+        model.addAttribute("problems", problems);
+        ProblemPicker.Problem dailyProblem = problems.isEmpty() ? null
+                : problems.get((int) Math.floorMod(LocalDate.now().toEpochDay(), problems.size()));
+        model.addAttribute("dailyProblem", dailyProblem);
         return "home";
     }
 
