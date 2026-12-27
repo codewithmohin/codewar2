@@ -19,6 +19,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 
 @WebMvcTest(controllers = {StartController.class, ArenaController.class, ProblemApiController.class})
 class ArenaControllerTest {
@@ -39,6 +40,23 @@ class ArenaControllerTest {
         mvc.perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("home"));
+    }
+
+    @Test
+    void homePageRendersEditableLabeledProblemSearchInput() throws Exception {
+        Connection connection = mock(Connection.class);
+        PreparedStatement statement = mock(PreparedStatement.class);
+        ResultSet rows = mock(ResultSet.class);
+        when(dataSource.getConnection()).thenReturn(connection);
+        when(connection.prepareStatement(anyString())).thenReturn(statement);
+        when(statement.executeQuery()).thenReturn(rows);
+        when(rows.next()).thenReturn(false);
+
+        mvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("for=\"problem-search-input\">Search problems")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "id=\"problem-search-input\" name=\"q\" type=\"search\" placeholder=\"Search problems...\" autocomplete=\"off\">")));
     }
 
     @Test
