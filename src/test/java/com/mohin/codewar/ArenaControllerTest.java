@@ -62,10 +62,22 @@ class ArenaControllerTest {
 
         mvc.perform(get("/"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(org.hamcrest.Matchers.matchesPattern(
-                        "(?s).*<li>\\s*<span>Array Sum</span>\\s*<span class=\"problem-difficulty\">Easy</span>.*")))
-                .andExpect(content().string(org.hamcrest.Matchers.matchesPattern(
-                        "(?s).*<li>\\s*<span>Graph Paths</span>\\s*<span class=\"problem-difficulty\">Advanced</span>.*")));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "<li class=\"problem-row\" data-difficulty=\"Easy\">")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "<span class=\"problem-status\" aria-hidden=\"true\"></span>")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "<a class=\"problem-title\" href=\"/daily\">Array Sum</a>")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "<span class=\"problem-topic\"></span>")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "<span class=\"problem-difficulty problem-difficulty-easy\">Easy</span>")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "<li class=\"problem-row\" data-difficulty=\"Advanced\">")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "<a class=\"problem-title\" href=\"/daily\">Graph Paths</a>")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "<span class=\"problem-difficulty problem-difficulty-advanced\">Advanced</span>")));
     }
 
     @Test
@@ -82,7 +94,31 @@ class ArenaControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("for=\"problem-search-input\">Search problems")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
-                        "id=\"problem-search-input\" name=\"q\" type=\"search\" placeholder=\"Search problems...\" autocomplete=\"off\">")));
+                        "id=\"problem-search-input\" name=\"q\" type=\"search\" placeholder=\"Search problems...\" autocomplete=\"off\">")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "<select class=\"problem-filter\" id=\"problem-filter\" aria-label=\"Filter by difficulty\">")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "const problemRows = Array.from(document.querySelectorAll('.problem-row'));")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "searchInput.addEventListener('input', filterProblems);")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "difficultyFilter.addEventListener('change', filterProblems);")));
+    }
+
+    @Test
+    void homePageRendersEmptyProblemMessageWhenThereAreNoProblems() throws Exception {
+        Connection connection = mock(Connection.class);
+        PreparedStatement statement = mock(PreparedStatement.class);
+        ResultSet rows = mock(ResultSet.class);
+        when(dataSource.getConnection()).thenReturn(connection);
+        when(connection.prepareStatement(anyString())).thenReturn(statement);
+        when(statement.executeQuery()).thenReturn(rows);
+        when(rows.next()).thenReturn(false);
+
+        mvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "<p class=\"problem-empty\" id=\"problem-empty\" hidden>No problems found.</p>")));
     }
 
     @Test
