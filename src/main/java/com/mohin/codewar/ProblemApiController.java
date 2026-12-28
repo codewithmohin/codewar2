@@ -16,7 +16,8 @@ public class ProblemApiController {
     }
 
     @GetMapping("/api/problems")
-    public List<ProblemPicker.Problem> problems(@RequestParam(name = "q", required = false) String query) {
-        return problemPicker.searchProblems(query);
+    public List<ProblemPicker.Problem> problems(@RequestParam(name = "q", required = false) String query,
+                                                @RequestParam(name = "difficulty", required = false) String difficulty) {
+        return problemPicker.searchProblems(query, difficulty);
     }
 }

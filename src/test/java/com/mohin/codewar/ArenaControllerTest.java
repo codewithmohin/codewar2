@@ -106,6 +106,47 @@ class ArenaControllerTest {
     }
 
     @Test
+    void problemSearchFiltersByDifficulty() throws Exception {
+        Connection connection = mock(Connection.class);
+        PreparedStatement statement = mock(PreparedStatement.class);
+        ResultSet rows = mock(ResultSet.class);
+        when(dataSource.getConnection()).thenReturn(connection);
+        when(connection.prepareStatement(anyString())).thenReturn(statement);
+        when(statement.executeQuery()).thenReturn(rows);
+        when(rows.next()).thenReturn(true, false);
+        stubProblemRow(rows);
+
+        mvc.perform(get("/api/problems").param("difficulty", "Easy"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$[0].difficulty").value("Easy"));
+
+        verify(connection).prepareStatement(org.mockito.ArgumentMatchers.argThat(sql -> sql.contains("WHERE difficulty = ?")));
+        verify(statement).setString(1, "Easy");
+    }
+
+    @Test
+    void problemSearchCombinesTitleAndDifficultyFilters() throws Exception {
+        Connection connection = mock(Connection.class);
+        PreparedStatement statement = mock(PreparedStatement.class);
+        ResultSet rows = mock(ResultSet.class);
+        when(dataSource.getConnection()).thenReturn(connection);
+        when(connection.prepareStatement(anyString())).thenReturn(statement);
+        when(statement.executeQuery()).thenReturn(rows);
+        when(rows.next()).thenReturn(true, false);
+        stubProblemRow(rows);
+
+        mvc.perform(get("/api/problems").param("q", "hash").param("difficulty", "Easy"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$[0].title").value("Hash Table"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$[0].difficulty").value("Easy"));
+
+        verify(connection).prepareStatement(org.mockito.ArgumentMatchers.argThat(sql ->
+                sql.contains("position(lower(?) in lower(title)) > 0 AND difficulty = ?")));
+        verify(statement).setString(1, "hash");
+        verify(statement).setString(2, "Easy");
+    }
+
+    @Test
     void problemSearchExposesDifficultyForEachProblem() throws Exception {
         Connection connection = mock(Connection.class);
         PreparedStatement statement = mock(PreparedStatement.class);
