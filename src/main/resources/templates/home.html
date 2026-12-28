@@ -19,9 +19,20 @@
         .problem-search { width:min(100%,360px); text-align:left; }
         .problem-search label { display:grid; gap:6px; color:var(--dim); font-size:12px; letter-spacing:1px; text-transform:uppercase; }
         .problem-search input { width:100%; height:44px; padding:0 12px; border:1px solid var(--line); border-radius:8px; background:#08080b; color:var(--txt); font:inherit; }
+        .problem-filter { width:min(100%,360px); height:44px; padding:0 12px; border:1px solid var(--line); border-radius:8px; background:#08080b; color:var(--txt); font:inherit; }
         .problem-list { width:min(100%,360px); text-align:left; list-style:none; padding:0; margin:0; }
         .problem-list li { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; border:1px solid var(--line); border-radius:8px; margin-top:8px; }
-        .problem-difficulty { flex:none; border:1px solid var(--line); border-radius:999px; padding:3px 8px; color:var(--dim); font-size:11px; }
+        .problem-row[hidden] { display:none; }
+        .problem-row { min-width:0; }
+        .problem-row-main { display:flex; align-items:center; gap:10px; min-width:0; flex:1; }
+        .problem-status { width:14px; height:14px; flex:none; border:1px solid var(--dim); border-radius:50%; }
+        .problem-title { min-width:0; overflow:hidden; color:var(--txt); text-overflow:ellipsis; white-space:nowrap; }
+        .problem-topic { width:64px; min-width:64px; height:22px; border-radius:4px; background:#24242b; color:var(--dim); }
+        .problem-difficulty { flex:none; border:1px solid var(--line); border-radius:999px; padding:3px 8px; font-size:11px; }
+        .problem-difficulty-easy { color:#22c55e; }
+        .problem-difficulty-medium { color:#f59e0b; }
+        .problem-difficulty-advanced { color:#ef4444; }
+        .problem-empty { color:var(--dim); font-size:13px; }
     </style>
 </head>
 <body>
@@ -57,12 +68,48 @@
             <input id="problem-search-input" name="q" type="search" placeholder="Search problems..." autocomplete="off">
         </label>
     </form>
+    <select class="problem-filter" id="problem-filter" aria-label="Filter by difficulty">
+        <option value="">All difficulties</option>
+        <option value="Easy">Easy</option>
+        <option value="Medium">Medium</option>
+        <option value="Advanced">Advanced</option>
+    </select>
     <ul class="problem-list" aria-label="Problems">
-        <li th:each="problem : ${problems}">
-            <span th:text="${problem.title}">Problem title</span>
-            <span class="problem-difficulty" th:text="${problem.difficulty}">Difficulty</span>
+        <li class="problem-row" th:each="problem : ${problems}" th:attr="data-difficulty=${problem.difficulty}">
+            <div class="problem-row-main">
+                <span class="problem-status" aria-hidden="true"></span>
+                <a class="problem-title" href="/daily" th:text="${problem.title}">Problem title</a>
+            </div>
+            <span class="problem-topic" th:text="${problem.topic}"></span>
+            <span class="problem-difficulty"
+                  th:classappend="${'problem-difficulty-' + #strings.toLowerCase(problem.difficulty)}"
+                  th:text="${problem.difficulty}">Difficulty</span>
         </li>
     </ul>
+    <p class="problem-empty" id="problem-empty" hidden>No problems found.</p>
 </main>
+<script>
+    const searchInput = document.getElementById('problem-search-input');
+    const difficultyFilter = document.getElementById('problem-filter');
+    const problemRows = Array.from(document.querySelectorAll('.problem-row'));
+    const emptyMessage = document.getElementById('problem-empty');
+
+    function filterProblems() {
+        const query = searchInput.value.trim().toLowerCase();
+        const difficulty = difficultyFilter.value;
+        let visibleCount = 0;
+        problemRows.forEach((row) => {
+            const matches = row.querySelector('.problem-title').textContent.toLowerCase().includes(query)
+                && (!difficulty || row.dataset.difficulty === difficulty);
+            row.hidden = !matches;
+            if (matches) visibleCount += 1;
+        });
+        emptyMessage.hidden = visibleCount > 0;
+    }
+
+    searchInput.addEventListener('input', filterProblems);
+    difficultyFilter.addEventListener('change', filterProblems);
+    filterProblems();
+</script>
 </body>
 </html>
