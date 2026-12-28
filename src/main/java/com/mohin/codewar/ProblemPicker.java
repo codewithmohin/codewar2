@@ -76,7 +76,15 @@ public final class ProblemPicker {
     }
 
     List<Problem> searchProblems(String query) {
-        boolean filtered = query != null && !query.isBlank();
+        return searchProblems(query, null);
+    }
+
+    List<Problem> searchProblems(String query, String difficulty) {
+        boolean titleFiltered = query != null && !query.isBlank();
+        boolean difficultyFiltered = difficulty != null && !difficulty.isBlank();
+        List<String> conditions = new ArrayList<>();
+        if (titleFiltered) conditions.add("position(lower(?) in lower(title)) > 0");
+        if (difficultyFiltered) conditions.add("difficulty = ?");
         String sql = """
                 SELECT id, slug, title, topic, difficulty, statement, input_format, output_format,
                        examples::text AS examples, constraints, starter_code,
@@ -84,11 +92,13 @@ public final class ProblemPicker {
                 FROM public.problems
                 %s
                 ORDER BY id
-                """.formatted(filtered ? "WHERE position(lower(?) in lower(title)) > 0" : "");
+                """.formatted(conditions.isEmpty() ? "" : "WHERE " + String.join(" AND ", conditions));
         List<Problem> problems = new ArrayList<>();
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
-            if (filtered) statement.setString(1, query.strip());
+            int parameter = 1;
+            if (titleFiltered) statement.setString(parameter++, query.strip());
+            if (difficultyFiltered) statement.setString(parameter, difficulty.strip());
             try (ResultSet rows = statement.executeQuery()) {
                 while (rows.next()) problems.add(readProblem(rows));
             }
